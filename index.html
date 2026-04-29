@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú Digital - Mini Lunch La Colmena</title>
+    <style>
+        :root { --amarillo: #ffcc00; --negro: #222; --gris-claro: #f4f4f4; --rojo-precio: #d32f2f; }
+        body { font-family: 'Arial', sans-serif; margin: 0; background: var(--gris-claro); color: var(--negro); line-height: 1.6; }
+        
+        /* HEADER */
+        header { 
+            background: white; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 15px 5%; 
+            position: sticky; 
+            top: 0; 
+            z-index: 1000; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+        }
+        .logo { font-size: 24px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; flex: 1; }
+        .logo span { color: var(--amarillo); background: var(--negro); padding: 2px 8px; border-radius: 4px; }
+        
+        nav { flex: 2; text-align: center; }
+        nav a { margin: 0 15px; text-decoration: none; color: var(--negro); font-weight: bold; font-size: 0.9rem; transition: 0.3s; }
+        nav a:hover { color: var(--amarillo); }
+
+        .header-right { flex: 1; text-align: right; }
+        .btn-ws { 
+            background: #25d366; 
+            color: white !important; 
+            padding: 8px 18px; 
+            text-decoration: none; 
+            border-radius: 25px; 
+            font-weight: bold; 
+            font-size: 0.85rem; 
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        /* CARRITO (MODAL CORREGIDO) */
+        .cart-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--amarillo);
+            color: var(--negro);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 2000;
+        }
+        #cart-count {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--rojo-precio);
+            color: white;
+            font-size: 0.8rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .modal-carrito {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+            transition: 0.4s;
+            z-index: 2001;
+            display: flex;
+            flex-direction: column; 
+        }
+        .modal-carrito.active { right: 0; }
+
+        .carrito-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        
+        .lista-carrito { 
+            flex-grow: 1; 
+            overflow-y: auto; 
+            list-style: none; 
+            padding: 20px; 
+            margin: 0;
+        }
+        .item-carrito { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #f9f9f9; padding-bottom: 8px; }
+
+        .carrito-footer { 
+            padding: 20px; 
+            border-top: 2px solid var(--amarillo); 
+            background: #fff;
+        }
+        .btn-pedir { 
+            background: #25d366; 
+            color: white; 
+            border: none; 
+            padding: 15px; 
+            width: 100%; 
+            font-size: 1rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            border-radius: 8px; 
+        }
+
+        /* HERO Y PRODUCTOS */
+        .hero { background: var(--negro); height: 220px; color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-bottom: 5px solid var(--amarillo); }
+        .seccion-contenedor { padding: 40px 5%; }
+        h2 { border-left: 5px solid var(--amarillo); padding-left: 15px; margin-bottom: 30px; text-transform: uppercase; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 60px; }
+
+        .producto { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; display: flex; flex-direction: column; transition: 0.3s; }
+        .producto:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .icono-comida { width: 100%; height: 180px; }
+        .icono-comida img { width: 100%; height: 100%; object-fit: cover; }
+        .producto-info { padding: 20px; flex-grow: 1; }
+        .precio { color: var(--rojo-precio); font-weight: bold; font-size: 1.2rem; display: block; margin: 10px 0; }
+        
+        .btn-agregar { background: var(--negro); color: white; border: none; padding: 12px; width: 100%; cursor: pointer; font-weight: bold; text-transform: uppercase; }
+        .btn-agregar:hover { background: var(--amarillo); color: var(--negro); }
+
+        @media (max-width: 600px) { .modal-carrito { width: 100%; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">LA <span>COLMENA</span></div>
+        <nav>
+            <a href="#hamburguesas">Hamburguesas</a>
+            <a href="#pizzas">Pizzas</a>
+            <a href="#perros">Perros</a>
+            <a href="#bebidas">Bebidas</a>
+        </nav>
+        <div class="header-right">
+            <a href="https://wa.me/584164768397" target="_blank" class="btn-ws">WhatsApp</a>
+        </div>
+    </header>
+
+    <div class="cart-btn" onclick="toggleCart()">
+        🛒 <span id="cart-count">0</span>
+    </div>
+
+    <div id="modal-carrito" class="modal-carrito">
+        <div class="carrito-header">
+            <h3>Tu Pedido</h3>
+            <span style="cursor:pointer; font-weight:bold" onclick="toggleCart()">✕</span>
+        </div>
+        
+        <ul id="lista-carrito" class="lista-carrito"></ul>
+
+        <div class="carrito-footer">
+            <p style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <strong>Total:</strong> 
+                <strong>$<span id="total-precio">0.00</span></strong>
+            </p>
+            <button class="btn-pedir" onclick="enviarWhatsApp()">Confirmar por WhatsApp</button>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1>NUESTRO MENÚ</h1>
+        <p>Tradición y sabor en cada bocado</p>
+    </section>
+
+    <div class="seccion-contenedor">
+        
+        <h2 id="hamburguesas">Hamburguesas</h2>
+        <div class="menu-grid">
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500" alt="Clásica"></div>
+                <div class="producto-info">
+                    <h3>Clásica</h3>
+                    <p>Carne, queso, jamón y vegetales frescos.</p>
+                    <span class="precio">$5.00</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Hamb. Clásica', 5.00)">Agregar</button>
+            </div>
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=500" alt="Especial"></div>
+                <div class="producto-info">
+                    <h3>Especial</h3>
+                    <p>Doble carne, huevo y tocino crujiente.</p>
+                    <span class="precio">$7.50</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Hamb. Especial', 7.50)">Agregar</button>
+            </div>
+        </div>
+
+        <h2 id="pizzas">Pizzas Artesanales</h2>
+        <div class="menu-grid">
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500" alt="Margarita"></div>
+                <div class="producto-info">
+                    <h3>Margarita</h3>
+                    <p>Queso mozzarella y albahaca fresca.</p>
+                    <span class="precio">$10.00</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Pizza Margarita', 10.00)">Agregar</button>
+            </div>
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=500" alt="Pepperoni"></div>
+                <div class="producto-info">
+                    <h3>Pepperoni</h3>
+                    <p>El clásico americano con mucho sabor.</p>
+                    <span class="precio">$12.00</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Pizza Pepperoni', 12.00)">Agregar</button>
+            </div>
+        </div>
+
+        <h2 id="perros">Perros Calientes</h2>
+        <div class="menu-grid">
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1612392062631-94dd858cba88?w=500" alt="Simple"></div>
+                <div class="producto-info">
+                    <h3>Simple</h3>
+                    <p>Salchicha de calidad y lluvia de papas.</p>
+                    <span class="precio">$3.00</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Perro Simple', 3.00)">Agregar</button>
+            </div>
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=500" alt="Especial"></div>
+                <div class="producto-info">
+                    <h3>Especial</h3>
+                    <p>Con queso fundido y tocino picado.</p>
+                    <span class="precio">$4.50</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Perro Especial', 4.50)">Agregar</button>
+            </div>
+        </div>
+
+        <h2 id="bebidas">Refrescos y Bebidas</h2>
+        <div class="menu-grid">
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500" alt="Refrescos"></div>
+                <div class="producto-info">
+                    <h3>Refrescos</h3>
+                    <p>Coca-Cola, Hit y sabores locales.</p>
+                    <span class="precio">$1.50</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Refresco', 1.50)">Agregar</button>
+            </div>
+            <div class="producto">
+                <div class="icono-comida"><img src="https://images.unsplash.com/photo-1613478223719-2ab802602423?w=500" alt="Jugos"></div>
+                <div class="producto-info">
+                    <h3>Jugos</h3>
+                    <p>Fruta fresca de la temporada.</p>
+                    <span class="precio">$2.00</span>
+                </div>
+                <button class="btn-agregar" onclick="agregarAlCarrito('Jugo Natural', 2.00)">Agregar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let carrito = [];
+        let total = 0;
+
+        function agregarAlCarrito(nombre, precio) {
+            carrito.push({nombre, precio});
+            total += precio;
+            actualizarInterfaz();
+        }
+
+        function actualizarInterfaz() {
+            document.getElementById('cart-count').innerText = carrito.length;
+            document.getElementById('total-precio').innerText = total.toFixed(2);
+            const lista = document.getElementById('lista-carrito');
+            lista.innerHTML = '';
+            carrito.forEach((item) => {
+                const li = document.createElement('li');
+                li.classList.add('item-carrito');
+                li.innerHTML = `<span>${item.nombre}</span> <strong>$${item.precio.toFixed(2)}</strong>`;
+                lista.appendChild(li);
+            });
+        }
+
+        function toggleCart() {
+            document.getElementById('modal-carrito').classList.toggle('active');
+        }
+
+        function enviarWhatsApp() {
+            if (carrito.length === 0) return alert("¡Tu carrito está vacío!");
+            let mensaje = "¡Hola La Colmena! Quisiera pedir lo siguiente:%0A%0A";
+            carrito.forEach(i => mensaje += `• ${i.nombre} ($${i.precio.toFixed(2)})%0A`);
+            mensaje += `%0A*Total a pagar: $${total.toFixed(2)}*`;
+            window.open(`https://wa.me/584164768397?text=${mensaje}`, '_blank');
+        }
+    </script>
+</body>
+</html>
